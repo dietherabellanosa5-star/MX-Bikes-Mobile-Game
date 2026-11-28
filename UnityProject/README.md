@@ -22,7 +22,7 @@ This folder is the beginning of the **native Unity project**. It replaces the ea
 
 ## Included scripts
 - `MotorcyclePhysicsController.cs`: raycast spring/damper wheel contact, dirt/asphalt grip selection by PhysicMaterial name, rear drive, independent front/rear braking, steering/lean and rider weight transfer.
-- `ErgonomicTouchInput.cs`: simultaneous touch zones, vertical analog controls, floating stick, haptic feedback, gyro steering option and local JSON HUD layout persistence.
+- `ErgonomicTouchInput.cs`: simultaneous touch zones, vertical analog controls, floating stick, haptic feedback, gyro steering option and local JSON HUD layout persistence.\n- `RaceProgressionManager.cs`: ordered checkpoint gates, lap counting, countdown, timer, finish state and HUD text binding. Add one `RaceGate` to each track checkpoint and set its ordered index.\n- `GarageProfile.cs`: versioned local save data for selected bike, per-bike setup, paint/graphics selections and credits.
 
 ## Important prototype limitations
 These are **starter systems**, not validated production physics. Suspension, tire-force curves, braking distribution, center-of-mass shifts, crash ragdoll, IK, terrain deformation, multiplayer and audio require iterative tuning and tests with real models and devices. The controller expects a suitable bike rig and wheel mount transforms. A visually convincing bike/rider/track requires authored or properly licensed 3D assets; code alone cannot create AAA art.
