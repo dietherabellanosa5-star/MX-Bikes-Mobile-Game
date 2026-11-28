@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101317"><title>MX Bikes Mobile</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101317;color:#f4f4f4;font-family:Arial,Helvetica,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}#shade{position:fixed;inset:0;background:linear-gradient(180deg,#090d10aa,#090d1066 45%,#090d10bb);pointer-events:none}.top{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.brand{font-weight:1000;font-style:italic;letter-spacing:-2px;font-size:clamp(23px,5vw,42px);text-shadow:0 3px 15px #000}.brand span{color:#f1a32b}.stats{display:flex;gap:8px}.pill{background:#101820c9;border:1px solid #ffffff2a;padding:9px 13px;border-radius:8px;font-weight:800;min-width:75px;text-align:center}.pill small{display:block;color:#aeb8c0;font-size:9px;letter-spacing:1px;margin-bottom:3px}.panel{position:fixed;inset:0;display:grid;place-items:center;background:#080c10a8;padding:20px}.menu{width:min(560px,94vw);background:linear-gradient(145deg,#20282eF5,#101519F5);border:1px solid #ffffff2c;border-radius:16px;padding:clamp(20px,5vw,34px);box-shadow:0 25px 90px #000a}.eyebrow{color:#f1a32b;font-weight:900;letter-spacing:3px;font-size:11px}.menu h1{font-size:clamp(32px,7vw,54px);line-height:.95;margin:12px 0}.menu p{color:#b9c2c8;line-height:1.5}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.btn{border:0;border-radius:8px;padding:14px 20px;background:#f1a32b;color:#15191c;font-weight:900;font-size:14px;cursor:pointer}.btn.alt{background:#ffffff16;color:#fff;border:1px solid #ffffff30}.hint{font-size:12px;color:#9da8af;margin-top:16px}.hidden{display:none!important}.bottom{position:fixed;bottom:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.controls{display:flex;gap:10px;pointer-events:auto}.ctrl{width:clamp(58px,13vw,76px);height:clamp(58px,13vw,76px);border-radius:50%;background:#111a20bb;border:1px solid #ffffff66;color:white;font-weight:900;font-size:19px;display:grid;place-items:center;user-select:none}.ctrl.gas{background:#d88b1dcc;border-color:#ffc66a}.ctrl:active{transform:scale(.94);background:#f1a32b;color:#111}.status{background:#101820c9;border:1px solid #ffffff30;padding:10px 13px;border-radius:8px;font-size:11px;color:#c6d0d5;max-width:180px}.finish{font-weight:900;color:#f1a32b}
+</style>
+</head>
+<body><div id="game"></div><div id="shade"></div>
+<div class="top"><div class="brand">MX <span>BIKES</span><div style="font-size:9px;letter-spacing:4px;color:#b4bec4;font-style:normal">MOBILE SIMULATOR</div></div><div class="stats hidden" id="stats"><div class="pill"><small>SPEED</small><span id="speed">0</span> km/h</div><div class="pill"><small>LAP</small><span id="lap">1/3</span></div><div class="pill"><small>TIME</small><span id="time">00:00</span></div></div></div>
+<div class="panel" id="home"><div class="menu"><div class="eyebrow">OFF-ROAD MOTORCYCLE SIMULATOR</div><h1>OWN THE<br>DIRT.</h1><p>Find your rhythm, carry speed through the corners, and keep the bike balanced. Your first ride starts here.</p><div class="actions"><button class="btn" id="ride">START RIDE</button><button class="btn alt" id="practice">FREE PRACTICE</button></div><div class="hint">Landscape recommended · Touch controls supported · Prototype build 0.1</div></div></div>
+<div class="panel hidden" id="pause"><div class="menu"><div class="eyebrow">RIDE PAUSED</div><h1>TAKE A<br>BREATHER.</h1><p>Your bike is waiting on the track.</p><div class="actions"><button class="btn" id="resume">RESUME</button><button class="btn alt" id="restart">RESTART</button><button class="btn alt" id="homebtn">MAIN MENU</button></div></div></div>
+<div class="bottom hidden" id="controls"><div class="controls"><button class="ctrl" data-key="left">◀</button><button class="ctrl" data-key="right">▶</button></div><div class="status">STEER: ◀ ▶ &nbsp; THROTTLE: hold orange<br>SPACE / BRAKE: slow down</div><div class="controls"><button class="ctrl" data-key="brake">■</button><button class="ctrl gas" data-key="gas">GAS</button><button class="ctrl" id="pausebtn">Ⅱ</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb2bf);scene.fog=new THREE.Fog(0x9bb2bf,65,210);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,400);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe3f2ff,0x5c513e,2));
+const sun=new THREE.DirectionalLight(0xffe1b3,2.5);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const dirt=mat(0x805735), grass=mat(0x526a3c), dark=mat(0x17191b), rubber=mat(0x101113), orange=mat(0xe58b20), metal=mat(0x9da6a8,.45), riderMat=mat(0x263b4d), helmet=mat(0xf0a02c);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.15;ground.receiveShadow=true;scene.add(ground);
+const track=new THREE.Mesh(new THREE.RingGeometry(17,27,128),dirt);track.rotation.x=-Math.PI/2;track.position.y=.02;track.receiveShadow=true;scene.add(track);
+const inner=new THREE.Mesh(new THREE.CircleGeometry(16.8,96),grass);inner.rotation.x=-Math.PI/2;inner.position.y=.01;scene.add(inner);
+const outer=new THREE.Mesh(new THREE.RingGeometry(27,29,128),mat(0x59452e));outer.rotation.x=-Math.PI/2;outer.position.y=.025;scene.add(outer);
+// track edge markers
+for(let i=0;i<64;i++){let a=i/64*Math.PI*2;let p=new THREE.Mesh(new THREE.BoxGeometry(.7,.35,.7),i%2?mat(0xe9e2d2):mat(0xc74c2d));p.position.set(Math.cos(a)*28.5,.18,Math.sin(a)*28.5);p.castShadow=true;scene.add(p)}
+// scattered terrain rocks
+for(let i=0;i<85;i++){let a=Math.random()*Math.PI*2,r=34+Math.random()*95,s=.3+Math.random()*1.5;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),i%3?grass:dirt);rock.position.set(Math.cos(a)*r,s*.45,Math.sin(a)*r);rock.rotation.set(Math.random(),Math.random(),Math.random());rock.castShadow=true;scene.add(rock)}
+// trees
+for(let i=0;i<46;i++){let a=Math.random()*Math.PI*2,r=38+Math.random()*95,x=Math.cos(a)*r,z=Math.sin(a)*r;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,2.3,7),mat(0x55402c));trunk.position.set(x,1.15,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.ConeGeometry(1.6,4,7),mat(0x314d32));crown.position.set(x,3.7,z);crown.castShadow=true;scene.add(crown)}
+// Bike group, oriented forward along -Z initially
+const bike=new THREE.Group();scene.add(bike);
+function box(parent,w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function wheel(parent,z){let g=new THREE.Group();g.position.set(0,.48,z);let tire=new THREE.Mesh(new THREE.TorusGeometry(.48,.12,10,24),rubber);tire.rotation.y=Math.PI/2;tire.castShadow=true;g.add(tire);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.18,12),metal);hub.rotation.z=Math.PI/2;g.add(hub);parent.add(g);return g}
+const rear=wheel(bike,.82),front=wheel(bike,-.95);
+box(bike,.22,.3,1.25,orange,0,.92,0);box(bike,.48,.18,.48,dark,0,1.13,.34);box(bike,.28,.18,.5,metal,0,.95,-.58);
+box(bike,.12,.65,.12,metal,0,.72,-.91);box(bike,.95,.08,.12,dark,0,1.35,-.98);box(bike,.12,.08,.85,dark,0,.72,.1);
+const rider=new THREE.Group();bike.add(rider);box(rider,.42,.62,.3,riderMat,0,1.72,.12);let head=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),helmet);head.position.set(0,2.2,-.03);rider.add(head);box(rider,.22,.55,.2,riderMat,-.27,1.52,.38).rotation.z=-.4;box(rider,.22,.55,.2,riderMat,.27,1.52,.38).rotation.z=.4;box(rider,.2,.58,.2,dark,-.17,1.13,.34).rotation.x=-.25;box(rider,.2,.58,.2,dark,.17,1.13,.34).rotation.x=-.25;
+const handle=new THREE.Group();handle.position.set(0,1.35,-1);bike.add(handle);
+bike.position.set(0,0,0);
+let active=false,paused=false,practice=false,elapsed=0,speed=0,steer=0,heading=0,lap=1,lapAngle=0,lastAngle=0;
+const keys={left:false,right:false,gas:false,brake:false};
+const home=document.querySelector('#home'),pausePanel=document.querySelector('#pause'),controls=document.querySelector('#controls'),stats=document.querySelector('#stats');
+function start(isPractice){practice=isPractice;active=true;paused=false;elapsed=0;speed=0;heading=0;lap=1;lapAngle=0;lastAngle=0;bike.position.set(0,0,0);home.classList.add('hidden');pausePanel.classList.add('hidden');controls.classList.remove('hidden');stats.classList.remove('hidden')}
+function pause(){if(!active)return;paused=true;pausePanel.classList.remove('hidden')}
+function resume(){paused=false;pausePanel.classList.add('hidden')}
+document.querySelector('#ride').onclick=()=>start(false);document.querySelector('#practice').onclick=()=>start(true);document.querySelector('#pausebtn').onclick=pause;document.querySelector('#resume').onclick=resume;document.querySelector('#restart').onclick=()=>start(practice);document.querySelector('#homebtn').onclick=()=>{active=false;paused=false;home.classList.remove('hidden');pausePanel.classList.add('hidden');controls.classList.add('hidden');stats.classList.add('hidden')};
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('keydown',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=true;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=true;if(e.code==='ArrowUp'||e.code==='KeyW')keys.gas=true;if(e.code==='ArrowDown'||e.code==='Space')keys.brake=true;if(e.code==='Escape')paused?resume():pause()});
+addEventListener('keyup',e=>{if(e.code==='ArrowLeft'||e.code==='KeyA')keys.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')keys.right=false;if(e.code==='ArrowUp'||e.code==='KeyW')keys.gas=false;if(e.code==='ArrowDown'||e.code==='Space')keys.brake=false});
+function format(t){let m=Math.floor(t/60),s=Math.floor(t%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+const clock=new THREE.Clock();
+function frame(){requestAnimationFrame(frame);let dt=Math.min(clock.getDelta(),.04);
+if(active&&!paused){elapsed+=dt;let throttle=keys.gas?1:0;speed+=throttle*15*dt;speed-= (keys.brake?28:4.2)*dt;speed=Math.max(0,Math.min(speed,practice?78:95));let turn=(keys.left?1:0)-(keys.right?1:0);steer=THREE.MathUtils.damp(steer,turn,.16,dt);heading+=steer*(.35+speed/48)*dt*(speed>2?1:0);bike.position.x+=Math.sin(heading)*speed*dt/3.6;bike.position.z-=Math.cos(heading)*speed*dt/3.6;bike.rotation.y=heading;bike.rotation.z=-steer*Math.min(speed/70,.3);bike.position.y=Math.abs(Math.sin(elapsed*7))*Math.min(speed/220,.12);
+let a=Math.atan2(bike.position.x,bike.position.z);let da=a-lastAngle;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;if(speed>10)lapAngle+=Math.abs(da);lastAngle=a;if(lapAngle>Math.PI*2){lap++;lapAngle=0;if(lap>3&&!practice){lap=1;}}
+}
+let camOffset=new THREE.Vector3(Math.sin(heading)*7,4.2,Math.cos(heading)*7);let target=bike.position.clone().add(new THREE.Vector3(0,1,0));let desired=bike.position.clone().add(camOffset);camera.position.lerp(desired,.08);camera.lookAt(target);
+if(active){document.querySelector('#speed').textContent=Math.round(speed);document.querySelector('#lap').textContent=practice?'—':Math.min(lap,3)+'/3';document.querySelector('#time').textContent=format(elapsed)}
+renderer.render(scene,camera)}
+frame();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
